@@ -1,27 +1,29 @@
-﻿using Microsoft.AspNetCore.Server.Kestrel.Core;
+﻿// Server Application Startup - Astronomical Processing Project
+//
+// Configures and starts the gRPC server.
+// Registers services and endpoints.
+// Handles incoming client requests.
+//
+
 using ServerApp.Services;
 
+// Create web application builder
 var builder = WebApplication.CreateBuilder(args);
 
-// Add gRPC
+// Register gRPC services
+// Allows server to handle gRPC requests from client
 builder.Services.AddGrpc();
 
-// Configure Kestrel to listen on localhost:5000 with HTTP/2
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenLocalhost(5000, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http2;
-    });
-});
-
+// Build the application
 var app = builder.Build();
 
-// Map gRPC service
+// Map gRPC service implementation
+// Connects AstroServiceImpl to client requests
 app.MapGrpcService<AstroServiceImpl>();
 
-// Optional root message
-app.MapGet("/", () => "Astro gRPC server is running");
+// Root endpoint for testing server status
+// Displays message when accessed in browser
+app.MapGet("/", () => "Astronomical Processing Server is running. gRPC services are ready to receive client requests.");
 
-// Run app
+// Start the server and listen for requests
 app.Run();
